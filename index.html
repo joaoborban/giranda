@@ -28,10 +28,10 @@
   const APP = 'https://script.google.com/a/macros/institutogiranda.com.br/s/AKfycbyU4cQ98vYGS8g-3Pcf1f6OKqALEgJOJa6IsfUtQIXCx1X8QfU8D8Nn4oYqF6FhrZvJTw/exec';
   const q = new URLSearchParams(location.search);
   if (q.has('dentro')) localStorage.setItem('gir_modo', 'dentro');
-  if (q.has('direto')) localStorage.setItem('gir_modo', 'direto');
-  // iPhone/iPad (Safari) bloqueia o login do Google dentro de outra página: lá abrimos direto.
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const modo = localStorage.getItem('gir_modo') || (ios ? 'direto' : 'dentro');
+  // O Google recusa abrir o app (restrito ao domínio) dentro de outra página, então o padrão é abrir direto.
+  // ?dentro=1 tenta o modo por dentro neste aparelho; ?direto=1 volta ao padrão.
+  if (q.has('direto')) localStorage.removeItem('gir_modo');
+  const modo = localStorage.getItem('gir_modo') || 'direto';
   if (modo === 'direto') {
     location.replace(APP);
   } else {
