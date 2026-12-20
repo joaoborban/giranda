@@ -12,37 +12,47 @@
 <link rel="icon" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#ECE2D0;color:#1a1a1a;font:16px/1.45 system-ui,sans-serif}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#ECE2D0}
-  .abre{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
-  .abre img{width:96px;height:96px;animation:g 1.4s ease-out}
+  html,body{margin:0;min-height:100%;background:#ECE2D0;color:#1a1a1a;font:17px/1.5 system-ui,sans-serif}
+  main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:112px;height:112px;border-radius:26px;animation:g 1.4s ease-out}
   @keyframes g{from{transform:rotate(-200deg)}to{transform:none}}
-  a{color:#1a1a1a;font-weight:700}
+  h1{margin:0;font-size:28px}
+  p{margin:0;max-width:340px;color:#5b5348}
+  .b{display:block;width:260px;box-sizing:border-box;padding:14px 18px;border-radius:999px;border:2px solid #1a1a1a;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+  .esc{background:#1a1a1a;color:#ECE2D0}
+  .cl{background:#fffdf8;color:#1a1a1a}
+  [hidden]{display:none!important}
+  @media(prefers-reduced-motion:reduce){img{animation:none}}
 </style>
 </head>
 <body>
-<div class="abre" id="abre"><img src="icon-192.png" alt=""><b>Giranda Gestão</b><span id="msg">Abrindo…</span></div>
+<main id="tela" hidden>
+  <img src="icon-192.png" alt="">
+  <h1>Giranda Gestão</h1>
+  <p>Os projetos do Instituto Giranda. Entre com a sua conta @institutogiranda.com.br.</p>
+  <button class="b esc" id="inst" hidden>Instalar no aparelho</button>
+  <a class="b cl" id="abrir" href="#">Abrir o app</a>
+  <p id="dica" hidden></p>
+</main>
 <script>
-  // Casca do app: só dá ícone e nome. O app de verdade roda no Google, na conta sistema@,
+  // Casca do app: dá ícone e nome. O app de verdade roda no Google (conta sistema@)
   // e só abre para quem está logado com uma conta @institutogiranda.com.br.
   const APP = 'https://script.google.com/a/macros/institutogiranda.com.br/s/AKfycbyU4cQ98vYGS8g-3Pcf1f6OKqALEgJOJa6IsfUtQIXCx1X8QfU8D8Nn4oYqF6FhrZvJTw/exec';
-  const q = new URLSearchParams(location.search);
-  if (q.has('dentro')) localStorage.setItem('gir_modo', 'dentro');
-  // O Google recusa abrir o app (restrito ao domínio) dentro de outra página, então o padrão é abrir direto.
-  // ?dentro=1 tenta o modo por dentro neste aparelho; ?direto=1 volta ao padrão.
-  if (q.has('direto')) localStorage.removeItem('gir_modo');
-  const modo = localStorage.getItem('gir_modo') || 'direto';
-  if (modo === 'direto') {
-    location.replace(APP);
+  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (instalado) {
+    location.replace(APP); // aberto pelo ícone: vai direto
   } else {
-    const f = document.createElement('iframe');
-    f.src = APP;
-    f.allow = 'clipboard-write; camera';
-    f.title = 'Giranda Gestão';
-    f.style.opacity = '0';
-    f.onload = () => { f.style.opacity = '1'; };
-    document.body.appendChild(f);
-    setTimeout(() => { document.getElementById('msg').innerHTML = 'Demorando? <a href="?direto=1">Abrir direto</a>'; }, 8000);
+    // aberto no navegador: mostra a tela para instalar ou abrir
+    document.getElementById('tela').hidden = false;
+    document.getElementById('abrir').href = APP;
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const dica = document.getElementById('dica');
+    if (ios) { dica.hidden = false; dica.innerHTML = 'Para instalar no iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.'; }
+    let pedido = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; document.getElementById('inst').hidden = false; });
+    document.getElementById('inst').onclick = async () => { if (!pedido) return; pedido.prompt(); await pedido.userChoice; pedido = null; document.getElementById('inst').hidden = true; };
+    addEventListener('appinstalled', () => { dica.hidden = false; dica.textContent = 'Pronto! Agora abra pelo ícone da roda.'; });
+    setTimeout(() => { if (!pedido && !ios) { dica.hidden = false; dica.innerHTML = 'Para instalar: menu <b>⋮</b> do navegador → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'; } }, 2500);
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
