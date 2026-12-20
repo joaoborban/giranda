@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Giranda Gestão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ECE2D0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="Giranda">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#ECE2D0;color:#1a1a1a;font:16px/1.45 system-ui,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#ECE2D0}
+  .abre{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+  .abre img{width:96px;height:96px;animation:g 1.4s ease-out}
+  @keyframes g{from{transform:rotate(-200deg)}to{transform:none}}
+  a{color:#1a1a1a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="abre" id="abre"><img src="icon-192.png" alt=""><b>Giranda Gestão</b><span id="msg">Abrindo…</span></div>
+<script>
+  // Casca do app: só dá ícone e nome. O app de verdade roda no Google, na conta sistema@,
+  // e só abre para quem está logado com uma conta @institutogiranda.com.br.
+  const APP = 'https://script.google.com/a/macros/institutogiranda.com.br/s/AKfycbyU4cQ98vYGS8g-3Pcf1f6OKqALEgJOJa6IsfUtQIXCx1X8QfU8D8Nn4oYqF6FhrZvJTw/exec';
+  const q = new URLSearchParams(location.search);
+  if (q.has('dentro')) localStorage.setItem('gir_modo', 'dentro');
+  if (q.has('direto')) localStorage.setItem('gir_modo', 'direto');
+  // iPhone/iPad (Safari) bloqueia o login do Google dentro de outra página: lá abrimos direto.
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const modo = localStorage.getItem('gir_modo') || (ios ? 'direto' : 'dentro');
+  if (modo === 'direto') {
+    location.replace(APP);
+  } else {
+    const f = document.createElement('iframe');
+    f.src = APP;
+    f.allow = 'clipboard-write; camera';
+    f.title = 'Giranda Gestão';
+    f.style.opacity = '0';
+    f.onload = () => { f.style.opacity = '1'; };
+    document.body.appendChild(f);
+    setTimeout(() => { document.getElementById('msg').innerHTML = 'Demorando? <a href="?direto=1">Abrir direto</a>'; }, 8000);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
